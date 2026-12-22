@@ -21,7 +21,6 @@ class _HomeShellState extends State<HomeShell> {
   Map<String, int> _limits = {};
   bool _loading = true;
   bool _usageAccess = false;
-  bool _overlay = false;
   bool _accessibility = false;
 
   @override
@@ -38,7 +37,6 @@ class _HomeShellState extends State<HomeShell> {
         NativeBridge.getUsage(7),
         NativeBridge.getLimits(),
         NativeBridge.hasUsageAccess(),
-        NativeBridge.hasOverlay(),
         NativeBridge.isAccessibilityOn(),
       ]);
       if (!mounted) return;
@@ -47,8 +45,7 @@ class _HomeShellState extends State<HomeShell> {
         _usage = results[1] as Map<String, List<int>>;
         _limits = results[2] as Map<String, int>;
         _usageAccess = results[3] as bool;
-        _overlay = results[4] as bool;
-        _accessibility = results[5] as bool;
+        _accessibility = results[4] as bool;
         _loading = false;
       });
     } catch (e) {
@@ -92,7 +89,6 @@ class _HomeShellState extends State<HomeShell> {
       ),
       SettingsScreen(
         usageAccess: _usageAccess,
-        overlay: _overlay,
         accessibility: _accessibility,
         onRefresh: _load,
       ),

@@ -9,7 +9,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
@@ -38,15 +37,6 @@ class MainActivity : FlutterActivity() {
                         "hasUsageAccess" -> result.success(hasUsageAccess())
                         "openUsageAccess" -> {
                             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                            result.success(true)
-                        }
-                        "hasOverlay" -> result.success(hasOverlay())
-                        "openOverlay" -> {
-                            val i = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:$packageName")
-                            )
-                            startActivity(i)
                             result.success(true)
                         }
                         "isAccessibilityOn" -> result.success(isAccessibilityOn())
@@ -90,12 +80,6 @@ class MainActivity : FlutterActivity() {
             )
         }
         return mode == AppOpsManager.MODE_ALLOWED
-    }
-
-    private fun hasOverlay(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Settings.canDrawOverlays(this)
-        } else true
     }
 
     private fun isAccessibilityOn(): Boolean {

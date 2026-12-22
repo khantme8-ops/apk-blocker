@@ -5,14 +5,12 @@ import '../theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   final bool usageAccess;
-  final bool overlay;
   final bool accessibility;
   final Future<void> Function() onRefresh;
 
   const SettingsScreen({
     super.key,
     required this.usageAccess,
-    required this.overlay,
     required this.accessibility,
     required this.onRefresh,
   });
@@ -30,8 +28,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allOn =
-        widget.usageAccess && widget.overlay && widget.accessibility;
+    final allOn = widget.usageAccess && widget.accessibility;
 
     return RefreshIndicator(
       color: AppColors.primary,
@@ -92,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text(
                         allOn
                             ? 'Usage tracking and app locking are active.'
-                            : 'Turn on all three permissions below.',
+                            : 'Turn on both permissions below.',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textMuted,
@@ -112,15 +109,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             granted: widget.usageAccess,
             onTap: () async {
               await NativeBridge.openUsageAccess();
-            },
-          ),
-          _permTile(
-            icon: Icons.layers_rounded,
-            title: 'Display over other apps',
-            subtitle: 'Show the lock screen over a blocked app',
-            granted: widget.overlay,
-            onTap: () async {
-              await NativeBridge.openOverlay();
             },
           ),
           _permTile(
