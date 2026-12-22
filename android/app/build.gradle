@@ -9,18 +9,22 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
-    def hasReleaseSigning = System.getenv("KEYSTORE_FILE") != null &&
-        System.getenv("KEYSTORE_PASSWORD") != null &&
-        System.getenv("KEY_ALIAS") != null &&
-        System.getenv("KEY_PASSWORD") != null
+    def keystoreFile = System.getenv("KEYSTORE_FILE")
+    def keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+    def keyAliasValue = System.getenv("KEY_ALIAS")
+    def keyPasswordValue = System.getenv("KEY_PASSWORD")
+    def hasReleaseSigning = [keystoreFile, keystorePassword, keyAliasValue,
+                             keyPasswordValue].every {
+        it != null && !it.trim().isEmpty()
+    }
 
     signingConfigs {
         release {
             if (hasReleaseSigning) {
-                storeFile = file(System.getenv("KEYSTORE_FILE"))
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                storeFile = file(keystoreFile)
+                storePassword = keystorePassword
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
             }
         }
     }
