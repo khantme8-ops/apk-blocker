@@ -48,11 +48,27 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Prepare release signing
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+
       - name: Analyze
         run: flutter analyze
 
       - name: Build release APK
+        env:
+          KEYSTORE_FILE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && 'app/release-key.jks' || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release
+
+      - name: Verify APK signing
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: apksigner verify --verbose build/app/outputs/flutter-apk/app-release.apk
 
       - name: Rename APK
         run: |

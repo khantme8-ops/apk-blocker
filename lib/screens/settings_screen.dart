@@ -116,9 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: 'Accessibility service',
             subtitle: 'Detect which app is open and lock it',
             granted: widget.accessibility,
-            onTap: () async {
-              await NativeBridge.openAccessibility();
-            },
+            onTap: () => _requestAccessibilityAccess(context),
           ),
           const SizedBox(height: 18),
           Container(
@@ -163,6 +161,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _requestAccessibilityAccess(BuildContext context) async {
+    if (widget.accessibility) {
+      await NativeBridge.openAccessibility();
+      return;
+    }
+
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Accessibility service permission'),
+        content: const Text(
+          'APK Blocker uses Android AccessibilityService only to detect which '
+          'app is currently on screen and show a lock screen when a daily '
+          'limit you set has been reached. It does not read the content of '
+          'your screen, record audio, or send this information to anyone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+
+    if (accepted == true && context.mounted) {
+      await NativeBridge.openAccessibility();
+    }
   }
 
   Widget _permTile({
