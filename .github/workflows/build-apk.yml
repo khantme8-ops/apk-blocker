@@ -33,8 +33,14 @@ jobs:
       - name: Fetch brand SVG icons
         run: python3 tool/fetch_icons.py
 
-      - name: Regenerate Android platform files
-        run: flutter create --platforms=android --org com.khant .
+      - name: Prepare Gradle wrapper
+        run: |
+          flutter create --platforms=android --org com.khant --project-name apk_blocker /tmp/scaffold
+          mkdir -p android/gradle/wrapper
+          cp /tmp/scaffold/android/gradlew android/gradlew
+          cp /tmp/scaffold/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+          cp /tmp/scaffold/android/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
 
       - name: Flutter version
         run: flutter --version
