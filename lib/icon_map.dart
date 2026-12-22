@@ -84,7 +84,6 @@ const Map<String, String> kPackageIconMap = {
   'com.dd.doordash': 'doordash',
   'com.etsy.android': 'etsy',
   'com.alibaba.aliexpresshd': 'aliexpress',
-  'com.booking': 'bookingdotcom',
   'com.ebay.mobile': 'ebay',
   'com.epicgames.fortnite': 'epicgames',
   'com.ea.gp.fifamobile': 'ea',
