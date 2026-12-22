@@ -19,6 +19,7 @@ class LockActivity : Activity() {
         val pkg = intent.getStringExtra("package") ?: ""
         val used = intent.getLongExtra("used", 0L)
         val limit = intent.getLongExtra("limit", 0L)
+        val sleep = intent.getBooleanExtra("sleep", false)
         val label = try {
             val pm = packageManager
             pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
@@ -34,7 +35,7 @@ class LockActivity : Activity() {
         }
 
         val badge = TextView(this).apply {
-            text = "TIME'S UP"
+            text = if (sleep) "SLEEP MODE" else "TIME'S UP"
             textSize = 13f
             setTextColor(Color.parseColor("#0284C7"))
             setTypeface(typeface, Typeface.BOLD)
@@ -60,7 +61,11 @@ class LockActivity : Activity() {
         root.addView(title)
 
         val msg = TextView(this).apply {
-            text = "You have used today's limit of ${formatDuration(limit)}.\nUsed: ${formatDuration(used)}"
+            text = if (sleep) {
+                "This app is paused during your sleep schedule.\nYour rest comes first."
+            } else {
+                "You have used today's limit of ${formatDuration(limit)}.\nUsed: ${formatDuration(used)}"
+            }
             textSize = 16f
             setTextColor(Color.parseColor("#475569"))
             gravity = Gravity.CENTER
@@ -70,7 +75,11 @@ class LockActivity : Activity() {
         root.addView(msg)
 
         val hint = TextView(this).apply {
-            text = "Come back tomorrow, or raise the limit in APK Blocker."
+            text = if (sleep) {
+                "Social apps will be available again when Sleep Mode ends."
+            } else {
+                "Come back tomorrow, or raise the limit in APK Blocker."
+            }
             textSize = 14f
             setTextColor(Color.parseColor("#94A3B8"))
             gravity = Gravity.CENTER

@@ -5,6 +5,7 @@ import '../theme.dart';
 import 'usage_screen.dart';
 import 'limits_screen.dart';
 import 'settings_screen.dart';
+import 'sleep_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -22,6 +23,7 @@ class _HomeShellState extends State<HomeShell> {
   bool _loading = true;
   bool _usageAccess = false;
   bool _accessibility = false;
+  Map<String, dynamic> _sleepSchedule = {};
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _HomeShellState extends State<HomeShell> {
         NativeBridge.getLimits(),
         NativeBridge.hasUsageAccess(),
         NativeBridge.isAccessibilityOn(),
+        NativeBridge.getSleepSchedule(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -46,12 +49,19 @@ class _HomeShellState extends State<HomeShell> {
         _limits = results[2] as Map<String, int>;
         _usageAccess = results[3] as bool;
         _accessibility = results[4] as bool;
+        _sleepSchedule = results[5] as Map<String, dynamic>;
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
     }
+  }
+
+  Future<void> _saveSleepSchedule(Map<String, dynamic> schedule) async {
+    await NativeBridge.setSleepSchedule(schedule);
+    if (!mounted) return;
+    setState(() => _sleepSchedule = schedule);
   }
 
   Future<void> _setLimit(String pkg, int minutes) async {
@@ -87,6 +97,11 @@ class _HomeShellState extends State<HomeShell> {
         onSetLimit: _setLimit,
         onRefresh: _load,
       ),
+      SleepScreen(
+        apps: _apps,
+        schedule: _sleepSchedule,
+        onSave: _saveSleepSchedule,
+      ),
       SettingsScreen(
         usageAccess: _usageAccess,
         accessibility: _accessibility,
@@ -112,8 +127,9 @@ class _HomeShellState extends State<HomeShell> {
             child: Row(
               children: [
                 _navItem(0, Icons.bar_chart_rounded, 'Usage'),
-                _navItem(1, Icons.timer_outlined, 'Limits'),
-                _navItem(2, Icons.settings_outlined, 'Settings'),
+                _navItem(1, Icons.nightlight_round, 'Sleep'),
+                _navItem(2, Icons.timer_outlined, 'Limits'),
+                _navItem(3, Icons.settings_outlined, 'Settings'),
               ],
             ),
           ),

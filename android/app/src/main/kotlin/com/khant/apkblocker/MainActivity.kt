@@ -50,6 +50,12 @@ class MainActivity : FlutterActivity() {
                             setLimits(json)
                             result.success(true)
                         }
+                        "getSleepSchedule" -> result.success(getSleepSchedule())
+                        "setSleepSchedule" -> {
+                            val json = call.argument<String>("json") ?: "{}"
+                            setSleepSchedule(json)
+                            result.success(true)
+                        }
                         "getTodayUsage" -> {
                             val pkg = call.argument<String>("package") ?: ""
                             result.success(todayUsageSeconds(pkg))
@@ -98,6 +104,16 @@ class MainActivity : FlutterActivity() {
     private fun setLimits(json: String) {
         val prefs = getSharedPreferences("apk_blocker", Context.MODE_PRIVATE)
         prefs.edit().putString("limits", json).apply()
+    }
+
+    private fun getSleepSchedule(): String {
+        val prefs = getSharedPreferences("apk_blocker", Context.MODE_PRIVATE)
+        return prefs.getString("sleep_schedule", "{}") ?: "{}"
+    }
+
+    private fun setSleepSchedule(json: String) {
+        val prefs = getSharedPreferences("apk_blocker", Context.MODE_PRIVATE)
+        prefs.edit().putString("sleep_schedule", json).apply()
     }
 
     private fun labelFor(pkg: String): String {

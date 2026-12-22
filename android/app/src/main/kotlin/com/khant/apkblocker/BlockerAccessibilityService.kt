@@ -26,11 +26,13 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         val limits = readLimits()
         val limitMinutes = limits.optInt(pkg, 0)
-        if (limitMinutes <= 0) return
+        val sleep = readSleepSchedule()
+        val sleepBlocked = isSleepBlocked(pkg, sleep)
+        if (limitMinutes <= 0 && !sleepBlocked) return
 
-        val usedSeconds = todayUsageSeconds(pkg)
+        val usedSeconds = if (sleepBlocked) 0L else todayUsageSeconds(pkg)
         val limitSeconds = limitMinutes * 60L
-        if (usedSeconds < limitSeconds) return
+        if (!sleepBlocked && usedSeconds < limitSeconds) return
 
         val now = System.currentTimeMillis()
         if (pkg == lastBlockedPkg && now - lastBlockedAt < 1500L) return
@@ -42,6 +44,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             putExtra("package", pkg)
             putExtra("used", usedSeconds)
             putExtra("limit", limitSeconds)
+            putExtra("sleep", sleepBlocked)
         }
         startActivity(intent)
     }
@@ -56,6 +59,36 @@ class BlockerAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             JSONObject()
         }
+    }
+
+    private fun readSleepSchedule(): JSONObject {
+        val prefs = getSharedPreferences("apk_blocker", Context.MODE_PRIVATE)
+        val raw = prefs.getString("sleep_schedule", "{}") ?: "{}"
+        return try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            JSONObject()
+        }
+    }
+
+    private fun isSleepBlocked(pkg: String, schedule: JSONObject): Boolean {
+        if (!schedule.optBoolean("enabled", false)) return false
+        val apps = schedule.optJSONArray("packages") ?: return false
+        var selected = false
+        for (i in 0 until apps.length()) {
+            if (apps.optString(i) == pkg) {
+                selected = true
+                break
+            }
+        }
+        if (!selected) return false
+
+        val start = schedule.optInt("startMinutes", 22 * 60)
+        val end = schedule.optInt("endMinutes", 6 * 60)
+        val now = Calendar.getInstance()
+        val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        return if (start < end) minute >= start && minute < end
+        else minute >= start || minute < end
     }
 
     private fun todayUsageSeconds(pkg: String): Long {

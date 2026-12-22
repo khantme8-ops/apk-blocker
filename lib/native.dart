@@ -64,6 +64,15 @@ class NativeBridge {
     await _ch.invokeMethod('setLimits', {'json': jsonEncode(limits)});
   }
 
+  static Future<Map<String, dynamic>> getSleepSchedule() async {
+    final raw = await _ch.invokeMethod<String>('getSleepSchedule') ?? '{}';
+    return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+  }
+
+  static Future<void> setSleepSchedule(Map<String, dynamic> schedule) async {
+    await _ch.invokeMethod('setSleepSchedule', {'json': jsonEncode(schedule)});
+  }
+
   static Future<int> getTodayUsage(String package) async =>
       await _ch.invokeMethod<int>('getTodayUsage', {'package': package}) ?? 0;
 
